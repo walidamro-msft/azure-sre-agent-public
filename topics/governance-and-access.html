@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Governance and Access &middot; Azure SRE Agent</title>
+  <meta name="description" content="Separate Azure role assignments, run modes, and tool policies so you can limit the agent's access and review what it attempted to do." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="governance-and-access">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Topics</span><span class="sep">/</span><span>Governance and Access</span>
+    </nav>
+    <header class="hero">
+      <h1>Governance and Access</h1>
+      <p class="subtitle">Identify who can use the agent, what the agent can reach, and which actions need review.</p>
+      <div class="badge-row"><span class="badge">Topic 03</span><span class="badge">~12 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="identity" class="section-card reveal">
+          <h2>Identity and Resource Scope</h2>
+          <p>Your role on the agent determines what you can do in the portal. Separately, Azure role-based access control (RBAC) grants the agent's user-assigned managed identity access to Azure resources. The system-assigned identity supports agent infrastructure.</p>
+          <p>Use the narrowest workload scope. Start with <strong>Reader</strong> for workload diagnostics, then inspect the actual role assignments. Azure Monitor alert integration uses subscription-scoped <strong>Monitoring Contributor</strong> to manage alerts, so keep lab alerts in an isolated subscription.</p>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/agent-identity" target="_blank" rel="noopener">Agent identity</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/permissions" target="_blank" rel="noopener">Agent permissions</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts" target="_blank" rel="noopener">Azure Monitor alert integration</a></div>
+        </section>
+        <section id="run-controls" class="section-card reveal">
+          <h2>Run Modes and Tool Controls</h2>
+          <p>For each proposed action, check authorization and approval separately. Use the diagram as a review checklist, not an execution-order specification.</p>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart TD
+    REQUEST[Proposed operation] --> AUTH{Identity authorized?}
+    AUTH -->|no| STOP[Do not proceed]
+    AUTH -->|yes| CONTROLS{Governance permits it?}
+    CONTROLS -->|no| STOP
+    CONTROLS -->|needs consent| HUMAN[Review the proposal]
+    CONTROLS -->|yes| ALLOW[Action can run]
+    HUMAN -->|approved| ALLOW
+    HUMAN -->|denied| STOP
+    class REQUEST accent
+    class AUTH,CONTROLS neutral
+    class HUMAN external
+    class STOP danger
+    class ALLOW success
+          </pre></div>
+          <p class="diagram-caption">Authorization lets the identity reach the target. Governance can still block the operation or ask a person to decide.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Control</th><th scope="col">Decision</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Review</strong> or <strong>Autonomous</strong></td><td>Choose explicitly for the response plan or scheduled task. New response plans default to <strong>Autonomous</strong>. <strong>Review</strong> requests approval for applicable Azure infrastructure writes; it does not pause every action.</td></tr>
+              <tr><td>Tool policies and hooks</td><td>Inspect allow, ask, and deny rules as well as hook precedence. A matching allow can bypass an approval prompt. Don't treat the mode setting alone as a read-only boundary.</td></tr>
+              <tr><td>On-behalf-of access</td><td>When the managed identity lacks permissions, the agent can request temporary access from an authorized administrator. Don't authorize elevation when the task only needs evidence.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/run-modes" target="_blank" rel="noopener">Run modes</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/tool-access-policies" target="_blank" rel="noopener">Tool policy precedence</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/incident-response-plans" target="_blank" rel="noopener">Response plan defaults</a></div>
+        </section>
+        <section id="data-and-audit" class="section-card reveal">
+          <h2>Data Handling and Audit</h2>
+          <p>Check where your selected provider processes inference separately from where the service stores conversation history and knowledge indexes. The deployment region alone doesn't determine residency. Treat tool results and conversation history as potentially sensitive.</p>
+          <p>Use the agent's Application Insights telemetry to review tool executions and approval decisions. Match audit records to the incident or thread you are validating.</p>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/data-privacy" target="_blank" rel="noopener">Data residency and privacy</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/audit-agent-actions" target="_blank" rel="noopener">Audit agent actions</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="architecture-and-signals.html"><small>Previous</small><strong>&larr; Architecture and Signals</strong></a>
+          <a class="next" href="connectors-and-context.html"><small>Next</small><strong>Connectors and Operational Context &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#identity">Identity and Resource Scope</a>
+        <a href="#run-controls">Run Modes and Tool Controls</a>
+        <a href="#data-and-audit">Data Handling and Audit</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

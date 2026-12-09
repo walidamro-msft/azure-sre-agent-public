@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extend and Automate &middot; Azure SRE Agent</title>
+  <meta name="description" content="Choose a custom agent, reusable skill, hook, or scheduled task to fit the operational behavior you want to add to Azure SRE Agent." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="extend-and-automate">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Topics</span><span class="sep">/</span><span>Extend and Automate</span>
+    </nav>
+    <header class="hero">
+      <h1>Extend and Automate</h1>
+      <p class="subtitle">Choose the smallest extension that adds the behavior your team needs.</p>
+      <div class="badge-row"><span class="badge">Topic 06</span><span class="badge">~10 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="decision" class="section-card reveal">
+          <h2>How to Choose</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart TD
+    START{What is missing?} -->|focused expertise| AGENT[Custom agent]
+    START -->|reusable procedure| SKILL[Skill]
+    START -->|activity checkpoint| HOOK[Hook]
+    START -->|recurring trigger| TASK[Scheduled task]
+    class START neutral
+    class AGENT,SKILL accent
+    class HOOK warning
+    class TASK azure
+          </pre></div>
+          <p class="diagram-caption">Use an extension for expertise, procedures, or checks. Use a schedule when the run needs to start at a recurring time.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Option</th><th scope="col">Use It When</th><th scope="col">Example</th></tr></thead>
+            <tbody>
+              <tr><td>Custom agent</td><td>You need a specialist with focused instructions and tools. Select it in chat or route a trigger to it.</td><td>API triage that looks for failures on one workload and reports only evidence.</td></tr>
+              <tr><td>Skill</td><td>You want the agent to load a reusable procedure when relevant. A skill can include tools.</td><td>A standard checklist for correlating an error spike with release activity.</td></tr>
+              <tr><td>Hook</td><td>You need a checkpoint tied to an agent event. A Stop hook can check a final response for required evidence.</td><td>Require a timestamp and evidence source before treating a report as complete.</td></tr>
+              <tr><td>Scheduled task</td><td>You need a recurring run with its own instructions and run mode.</td><td>Summarize test-service health each morning.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/sub-agents" target="_blank" rel="noopener">Custom agents</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/skills" target="_blank" rel="noopener">Skills</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/agent-hooks" target="_blank" rel="noopener">Hooks</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/scheduled-tasks" target="_blank" rel="noopener">Scheduled tasks</a></div>
+        </section>
+        <section id="test-before-automating" class="section-card reveal">
+          <h2>Test Before You Automate</h2>
+          <p>Start with a known symptom and ask for a result you can check. Try the custom agent in the playground, review its tool use, and compare the result with ground truth before connecting a trigger. Narrow its instructions and tool set until it handles the task without unrelated actions.</p>
+          <div class="takeaway"><h3>Key takeaway</h3><p>In the alert lab, you add one specialist. You don't need a scheduled task, external connector, or automated workload change to verify the routing.</p></div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/create-subagent" target="_blank" rel="noopener">Create and test a custom agent</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="investigate-and-respond.html"><small>Previous</small><strong>&larr; Investigate and Respond</strong></a>
+          <a class="next" href="pricing-and-cost-controls.html"><small>Next</small><strong>Pricing and Cost Controls &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#decision">How to Choose</a>
+        <a href="#test-before-automating">Test Before You Automate</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

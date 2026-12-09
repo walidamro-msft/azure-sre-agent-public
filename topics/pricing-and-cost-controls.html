@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing and Cost Controls &middot; Azure SRE Agent</title>
+  <meta name="description" content="Understand fixed and active Azure Agent Units, identify which investigations consume them, and choose when to stop or delete your agent." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="pricing-and-cost-controls">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Topics</span><span class="sep">/</span><span>Pricing and Cost Controls</span>
+    </nav>
+    <header class="hero">
+      <h1>Pricing and Cost Controls</h1>
+      <p class="subtitle">Estimate consumption, find expensive runs, and avoid paying for unused lab agents.</p>
+      <div class="badge-row"><span class="badge">Topic 07</span><span class="badge">~8 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="metering" class="section-card reveal">
+          <h2>Two Billing Meters</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart LR
+    AGENT[Provisioned agent] --> FIXED[Always-on AAUs]
+    RUN[Agent processes work] --> ACTIVE[Active AAUs]
+    FIXED --> TOTAL[Agent usage total]
+    ACTIVE --> TOTAL
+    class AGENT,RUN accent
+    class FIXED,ACTIVE warning
+    class TOTAL data
+          </pre></div>
+          <p class="diagram-caption">Keeping the agent provisioned and asking it to do work are metered separately.</p>
+          <div class="formula">Metered AAUs = (4 AAUs &times; provisioned agent-hours) + active-flow AAUs</div>
+          <p>Active flow depends on model-specific rates for input, output, cache-read, and cache-write tokens. An eligible evaluation waives the always-on charge for the trial period, not active usage. The formula shows metering, not a price quote.</p>
+          <p><strong>Region and currency:</strong> Select the lab deployment region and your billing currency on the Azure pricing page. This workshop does not assume USD or quote a regional rate. Verified against Microsoft Learn on 2026-12-09.</p>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/pricing-billing" target="_blank" rel="noopener">Pricing and billing</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/evaluate" target="_blank" rel="noopener">Evaluation terms</a> &middot; <a href="https://azure.microsoft.com/pricing/details/sre-agent/" target="_blank" rel="noopener">Regional prices</a></div>
+        </section>
+        <section id="controls" class="section-card reveal">
+          <h2>Choose the Right Cost Control</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Action</th><th scope="col">Active Flow</th><th scope="col">Always-On Flow</th></tr></thead>
+            <tbody>
+              <tr><td>Hit the active allocation limit</td><td>Chat and actions pause until reset or a sufficient increase.</td><td>Continues.</td></tr>
+              <tr><td>Stop the agent</td><td>Stops while the agent is stopped.</td><td>Continues.</td></tr>
+              <tr><td>Delete the agent</td><td>Stops.</td><td>Stops.</td></tr>
+            </tbody>
+          </table></div>
+          <p>Use <strong>Build + setup</strong> &gt; <strong>Monitor</strong> &gt; <strong>Agent consumption</strong> to compare usage by run type and thread. Watch for repeated alerts or broad scheduled runs. Delete disposable agents after the workshop and account separately for any monitoring and workload resources left behind.</p>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/monitor-agent-usage" target="_blank" rel="noopener">Monitor agent usage</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/pricing-billing#billing-impact-by-action" target="_blank" rel="noopener">Billing impact by action</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="extend-and-automate.html"><small>Previous</small><strong>&larr; Extend and Automate</strong></a>
+          <a class="next" href="../labs/index.html"><small>Next</small><strong>Labs Overview &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#metering">Two Billing Meters</a>
+        <a href="#controls">Choose the Right Cost Control</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

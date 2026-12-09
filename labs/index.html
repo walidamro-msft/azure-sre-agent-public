@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hands-on Labs &middot; Azure SRE Agent</title>
+  <meta name="description" content="Prepare for two guided Azure SRE Agent labs: investigate a test failure in chat and then route and verify a non-production Azure Monitor alert." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="labs">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Labs</span>
+    </nav>
+
+    <header class="hero">
+      <h1>Hands-on Labs</h1>
+      <p class="subtitle">Use the same test workload to investigate an issue in chat and then trigger an investigation from an alert.</p>
+      <div class="badge-row"><span class="badge">2 guided labs</span><span class="badge">Azure portals + KQL</span><span class="badge">~95 min</span></div>
+    </header>
+
+    <div class="layout">
+      <main class="content">
+        <section id="choose" class="section-card reveal">
+          <h2>Lab Sequence</h2>
+          <p>Complete Lab 01 first. Keep that agent, its telemetry connection, and your assigned workload for Lab 02.</p>
+          <div class="callout warning"><strong>Important:</strong> Work only in the isolated lab subscription. Don't grant production access or approve workload changes.</div>
+        </section>
+
+        <section id="catalog" class="section-card reveal">
+          <h2>Lab Catalog</h2>
+          <div class="cheat">
+            <div class="cheat-item tone-green">
+              <h3><a href="lab01-create-and-investigate-portal.html">Lab 01: Create an Agent and Run Your First Investigation</a></h3>
+              <p>Connect sample telemetry and confirm a source-backed finding.</p>
+              <p><strong>Tool:</strong> Azure portals &middot; <strong>Time:</strong> ~40 min</p>
+            </div>
+            <div class="cheat-item tone-orange">
+              <h3><a href="lab02-governed-incident-response-portal.html">Lab 02: Investigate an Azure Monitor Alert in Review Mode</a></h3>
+              <p>Route a matching alert to a specialist and validate the result with KQL.</p>
+              <p><strong>Tool:</strong> Azure portals + KQL &middot; <strong>Time:</strong> ~55 min</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="prerequisites" class="section-card reveal">
+          <h2>Common Prerequisites</h2>
+          <ul>
+            <li>An assigned non-production Azure subscription and resource group with the permissions listed in each lab.</li>
+            <li>A pre-provisioned sample app and telemetry workspace, a unique lab suffix, and approved region and model choices.</li>
+            <li>Browser access to the SRE Agent portal and Azure portal, plus basic familiarity with Azure Monitor Logs.</li>
+          </ul>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/create-and-set-up#prerequisites" target="_blank" rel="noopener">Azure SRE Agent prerequisites</a></div>
+        </section>
+
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="../topics/pricing-and-cost-controls.html"><small>Previous</small><strong>&larr; Pricing and Cost Controls</strong></a>
+          <a class="next" href="lab01-create-and-investigate-portal.html"><small>Next</small><strong>Lab 01: Create an Agent and Run Your First Investigation &rarr;</strong></a>
+        </nav>
+      </main>
+
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#choose">Lab Sequence</a>
+        <a href="#catalog">Lab Catalog</a>
+        <a href="#prerequisites">Common Prerequisites</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

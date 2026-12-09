@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 01: Create an Agent and Run Your First Investigation &middot; Azure SRE Agent</title>
+  <meta name="description" content="Create an Azure SRE Agent in an isolated lab, connect the sample workload's telemetry, and verify the evidence behind an interactive investigation." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="lab01-create-and-investigate">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><a href="index.html">Labs</a><span class="sep">/</span><span>Lab 01</span>
+    </nav>
+    <header class="hero">
+      <h1>Lab 01: Create an Agent and Run Your First Investigation</h1>
+      <p class="subtitle">Connect test telemetry, investigate a known failure in chat, and check the evidence yourself.</p>
+      <div class="badge-row"><span class="badge">Azure portals</span><span class="badge">L300</span><span class="badge">~40 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="scenario" class="section-card reveal">
+          <h2>Scenario and Objectives</h2>
+          <p>A sample API has recorded HTTP 500 responses on its test route. You're checking what happened before deciding which investigation steps to automate.</p>
+          <ul>
+            <li>Create an agent in your assigned Azure lab resource group.</li>
+            <li>Connect the sample's telemetry and grant diagnostic access only to the lab workload.</li>
+            <li>Investigate in chat and corroborate an observation in Azure Monitor Logs.</li>
+          </ul>
+          <div class="callout"><strong>Related topics:</strong> <a href="../topics/governance-and-access.html">Governance and Access</a> &middot; <a href="../topics/connectors-and-context.html">Connectors and Operational Context</a></div>
+        </section>
+        <section id="architecture" class="section-card reveal">
+          <h2>Architecture</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart LR
+    USER[Engineer in chat] --> AGENT[Azure SRE Agent]
+    APP[Lab container app] -->|requests| LOGS[(Application Insights)]
+    AGENT -->|queries| LOGS
+    AGENT --> REPORT[Evidence for review]
+    class USER external
+    class APP azure
+    class LOGS data
+    class AGENT accent
+    class REPORT success
+          </pre></div>
+          <p class="diagram-caption">The sample emits request telemetry. The agent queries it; you compare its report with the underlying records.</p>
+        </section>
+        <section id="prerequisites" class="section-card reveal">
+          <h2>Prerequisites and Names</h2>
+          <ul>
+            <li>Use the isolated subscription, resource group, region, suffix, sample URL, and telemetry workspace assigned to you. The sample and its telemetry must already be available.</li>
+            <li>To create the agent, you need <strong>Owner</strong>, or <strong>Contributor</strong> plus <strong>User Access Administrator</strong>, on the creation scope. To add managed resource access in the wizard, you need <strong>Owner</strong> or <strong>User Access Administrator</strong> on the target scope.</li>
+            <li>You need browser access to <code>*.azuresre.ai</code> and permission to read the workload telemetry in the Azure portal.</li>
+          </ul>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Resource</th><th scope="col">Suggested Name</th></tr></thead>
+            <tbody>
+              <tr><td>Assigned resource group</td><td><code>rg-sre-lab-&lt;suffix&gt;</code></td></tr>
+              <tr><td>Prepared container app</td><td><code>ca-sre-lab-&lt;suffix&gt;</code></td></tr>
+              <tr><td>Prepared workload Application Insights</td><td><code>appi-sre-lab-&lt;suffix&gt;</code></td></tr>
+              <tr><td>Your agent</td><td><code>sre-lab-&lt;suffix&gt;</code></td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout warning"><strong>Important:</strong> The agent may incur charges as soon as it exists. Use only your assigned lab scope. Don't paste credentials, connection strings, or production data into chat.</div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/create-and-set-up#prerequisites" target="_blank" rel="noopener">Creation prerequisites</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/supported-regions" target="_blank" rel="noopener">Supported regions</a></div>
+        </section>
+        <section id="build" class="section-card reveal">
+          <h2>Build</h2>
+          <h3>Step 1: Create Your Agent</h3>
+          <ol>
+            <li>Sign in to the <a href="https://sre.azure.com" target="_blank" rel="noopener">Azure SRE Agent portal</a>.</li>
+            <li>Select <strong>Create agent</strong>.</li>
+            <li>Set <strong>Subscription</strong> and <strong>Resource group</strong> to your assigned lab scope.</li>
+            <li>Enter your agent name and choose the assigned <strong>Region</strong>.</li>
+            <li>Select the approved, available <strong>Model provider</strong>.</li>
+            <li>For the agent's own <strong>Application Insights</strong>, select <strong>Create new</strong> unless you're assigned a separate existing agent-monitoring resource. Don't use the sample's Application Insights for this field.</li>
+            <li>Continue past optional advanced setup without enabling additional identities or integrations.</li>
+            <li>Review the subscription and resource group shown in the summary.</li>
+            <li>Select <strong>Create</strong>.</li>
+          </ol>
+          <div class="callout success"><strong>Checkpoint:</strong> The deployment shows <strong>Succeeded</strong> before you start configuration.</div>
+          <h3>Step 2: Connect Workload Context</h3>
+          <ol>
+            <li>Select <strong>Set up your agent</strong>.</li>
+            <li>Open the <strong>Quickstart</strong> tab.</li>
+            <li>Select the <strong>+</strong> on the <strong>Logs</strong> card.</li>
+            <li>Choose <strong>Application Insights</strong>.</li>
+            <li>Select the sample workload's Application Insights resource.</li>
+            <li>Review the configuration and select <strong>Add connector</strong>.</li>
+            <li>On the <strong>Azure resources</strong> card, select <strong>Add resources</strong>.</li>
+            <li>Add only your lab resource group with the <strong>Reader</strong> permission level.</li>
+            <li>Leave source control and incident automation unconfigured for now; don't enable a quickstart response plan.</li>
+            <li>Select <strong>Done and go to agent</strong>.</li>
+            <li>In <strong>Team onboarding</strong>, state that this is a disposable lab and investigations must not modify the workload.</li>
+          </ol>
+          <div class="callout success"><strong>Checkpoint:</strong> The <strong>Logs</strong> card lists the workload telemetry source and the lab group appears under the agent's managed resources. Wait for access to propagate before testing.</div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/create-and-set-up" target="_blank" rel="noopener">Create and set up</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/team-onboard" target="_blank" rel="noopener">Team onboarding</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/log-analytics-app-insights" target="_blank" rel="noopener">Telemetry connector</a></div>
+        </section>
+        <section id="test" class="section-card reveal">
+          <h2>Test and Verify</h2>
+          <ol>
+            <li>Open <strong>New chat</strong> in your agent.</li>
+            <li>Replace the placeholders in the prompt and send it.</li>
+          </ol>
+          <span class="code-label">SRE Agent chat</span>
+          <pre class="code" data-lang="text">Investigate HTTP 500s on /lab-error for &lt;container-app&gt; in &lt;lab-resource-group&gt; during &lt;UTC-window&gt;. Read only. Name the Azure telemetry source, give one observed fact with a timestamp, and separate your most likely explanation from a check that could confirm it. Do not change resources or request elevated access.</pre>
+          <p>Open <strong>Logs</strong> in the sample's Log Analytics workspace, run this query with your app name, and compare the result with the agent response. Set the time range to cover the assigned UTC window.</p>
+          <span class="code-label">Log Analytics &middot; KQL</span>
+          <pre class="code" data-lang="text">AppRequests
+| where AppRoleName == "&lt;container-app&gt;"
+| where Url endswith "/lab-error" and ResultCode == "500"
+| project TimeGenerated, Name, ResultCode, OperationId
+| order by TimeGenerated desc</pre>
+          <ul class="checklist">
+            <li>The agent identifies the expected source and confines its report to your lab workload.</li>
+            <li>At least one timed observation matches an independently queried event in the same window.</li>
+            <li>You record one next check and don't present an unverified explanation as fact.</li>
+          </ul>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/first-investigation" target="_blank" rel="noopener">Run your first investigation</a> &middot; <a href="https://learn.microsoft.com/azure/azure-monitor/reference/tables/apprequests" target="_blank" rel="noopener">AppRequests schema</a></div>
+        </section>
+        <section id="troubleshoot" class="section-card reveal">
+          <h2>Troubleshooting</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Symptom</th><th scope="col">Check</th></tr></thead>
+            <tbody>
+              <tr><td>No usable region or model</td><td>Check the assigned subscription and region in the create wizard. Ask for an approved lab alternative rather than selecting production.</td></tr>
+              <tr><td>Agent can't query the workload</td><td>Confirm the workload connector and identity role assignments. Recheck after RBAC propagation; don't grant broad access as a workaround.</td></tr>
+              <tr><td>No matching request records</td><td>Check the workspace, app role, UTC window, and sample route. If the data isn't there yet, wait for ingestion or use a prepared sample for discussion without marking the live check passed.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/manage-permissions" target="_blank" rel="noopener">Verify agent access</a></div>
+        </section>
+        <section id="cleanup" class="section-card reveal">
+          <h2>Cleanup and References</h2>
+          <p>Keep your agent and lab scope if you're continuing to Lab 02. If you're stopping here, delete your disposable agent in <strong>Settings</strong> &gt; <strong>General</strong> &gt; <strong>Delete SRE Agent</strong>. Confirm it's gone in Azure and follow the <a href="lab02-governed-incident-response-portal.html#cleanup">final cleanup checklist</a> for supporting resources. Don't delete shared workload resources.</p>
+          <div class="callout warning"><strong>Important:</strong> Stopping is not deleting. The always-on charge can continue while a stopped agent exists.</div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/evaluate#when-the-trial-ends" target="_blank" rel="noopener">Delete the agent</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/pricing-billing" target="_blank" rel="noopener">Pricing and billing</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="index.html"><small>Previous</small><strong>&larr; Labs Overview</strong></a>
+          <a class="next" href="lab02-governed-incident-response-portal.html"><small>Next</small><strong>Lab 02: Investigate an Azure Monitor Alert in Review Mode &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#scenario">Scenario and Objectives</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#prerequisites">Prerequisites and Names</a>
+        <a href="#build">Build</a>
+        <a href="#test">Test and Verify</a>
+        <a href="#troubleshoot">Troubleshooting</a>
+        <a href="#cleanup">Cleanup and References</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

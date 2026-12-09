@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architecture and Signals &middot; Azure SRE Agent</title>
+  <meta name="description" content="Follow a signal through Azure SRE Agent from data collection and reasoning to governed execution and a result you can independently verify." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="architecture-and-signals">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Topics</span><span class="sep">/</span><span>Architecture and Signals</span>
+    </nav>
+    <header class="hero">
+      <h1>Architecture and Signals</h1>
+      <p class="subtitle">Trace a signal from the first symptom through reasoning, control checks, and tool execution.</p>
+      <div class="badge-row"><span class="badge">Topic 02</span><span class="badge">~10 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="signal-flow" class="section-card reveal">
+          <h2>From Signal to Evidence</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart LR
+    START[Prompt or trigger] --> PLAN[Reason and plan]
+    PLAN --> CHECK{Governance checks}
+    CHECK -->|permitted| TOOL[Execute tool]
+    TOOL --> SOURCE[(Context sources)]
+    TOOL -->|tool result| PLAN
+    PLAN --> REPORT[Investigation summary]
+    class START external
+    class PLAN accent
+    class CHECK neutral
+    class TOOL azure
+    class SOURCE data
+    class REPORT success
+          </pre></div>
+          <p class="diagram-caption">The agent plans and revises what to check; permitted tools read sources and return results that support the summary.</p>
+          <div class="cheat">
+            <div class="cheat-item tone-teal"><h3>Signal and Context</h3><p>Use timestamps, metrics, application logs, traces, resource state, and change history to narrow the scope of the problem.</p></div>
+            <div class="cheat-item tone-purple"><h3>Reasoning and Planning</h3><p>The agent chooses an initial line of investigation and revises it as evidence supports or rules out a hypothesis.</p></div>
+            <div class="cheat-item tone-red"><h3>Governance</h3><p>Permissions and approval rules constrain the actions the agent can take. They don't establish whether its diagnosis is correct.</p></div>
+            <div class="cheat-item tone-blue"><h3>Execution</h3><p>Tool execution runs in a separate per-agent sandbox. The reasoning runtime receives tool results, not raw credentials.</p></div>
+          </div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/training/modules/optimize-azure-reliability-with-sre-agent/4-architecture" target="_blank" rel="noopener">Architecture layers</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/security-overview" target="_blank" rel="noopener">Execution isolation and credentials</a></div>
+        </section>
+        <section id="evidence" class="section-card reveal">
+          <h2>What to Inspect</h2>
+          <p>If a request-failure metric rises, use the metric to locate the affected window. Then look for request records and recent changes in that same window. A deployment near the failure time is a lead, not proof that the deployment caused the failure.</p>
+          <div class="callout warning"><strong>Important:</strong> No data returned can mean the scope, permissions, or time window is wrong. Don't interpret a missing signal as a healthy workload.</div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/root-cause-analysis" target="_blank" rel="noopener">Hypothesis-driven root cause analysis</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="overview.html"><small>Previous</small><strong>&larr; Azure SRE Agent Overview</strong></a>
+          <a class="next" href="governance-and-access.html"><small>Next</small><strong>Governance and Access &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#signal-flow">From Signal to Evidence</a>
+        <a href="#evidence">What to Inspect</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

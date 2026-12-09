@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azure SRE Agent Overview &middot; Azure SRE Agent</title>
+  <meta name="description" content="Choose when to use Azure SRE Agent for interactive investigations, alert-driven incident response, and scheduled operational checks." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="overview">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Topics</span><span class="sep">/</span><span>Overview</span>
+    </nav>
+    <header class="hero">
+      <h1>Azure SRE Agent Overview</h1>
+      <p class="subtitle">Decide which operational work to give the agent and which decisions to keep with your team.</p>
+      <div class="badge-row"><span class="badge">Topic 01</span><span class="badge">~8 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="what-is" class="section-card reveal">
+          <h2>What Is Azure SRE Agent?</h2>
+          <p>Azure SRE Agent is a managed AI service for site reliability engineering. It can gather context from the systems you give it access to, investigate symptoms, propose a probable cause, and recommend or execute a mitigation according to your configuration.</p>
+          <p>Start with operational toil: repeated work such as collecting the same evidence every time a test API returns errors. Keep deterministic checks in existing scripts and alerts; use the agent when you need to connect evidence across sources or test competing explanations.</p>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/overview" target="_blank" rel="noopener">Azure SRE Agent overview</a> &middot; <a href="https://learn.microsoft.com/training/modules/optimize-azure-reliability-with-sre-agent/2-sre-azure-context" target="_blank" rel="noopener">SRE in Azure cloud operations</a></div>
+        </section>
+        <section id="ways-to-work" class="section-card reveal">
+          <h2>Three Ways to Work</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart LR
+    CHAT[Engineer starts chat] --> AGENT[Azure SRE Agent]
+    ALERT[Azure Monitor alert] --> AGENT
+    CLOCK[Scheduled check] --> AGENT
+    AGENT --> RESULT[Evidence and next steps]
+    class CHAT external
+    class ALERT,CLOCK azure
+    class AGENT accent
+    class RESULT success
+          </pre></div>
+          <p class="diagram-caption">A person, an Azure signal, or a schedule starts work; the result to review is evidence and a next step.</p>
+          <div class="cheat">
+            <div class="cheat-item tone-blue"><h3>Interactive</h3><p>Ask about a specific service, symptom, and time window when you need to investigate an issue now.</p></div>
+            <div class="cheat-item tone-green"><h3>Alert-Driven</h3><p>Use a response plan when you want matching alerts to start an investigation without someone opening a chat.</p></div>
+            <div class="cheat-item tone-purple"><h3>Scheduled</h3><p>Run a recurring check when the work has a cadence, such as summarizing test-workload health each morning.</p></div>
+          </div>
+          <div class="takeaway"><h3>Key takeaway</h3><p>Pick one known failure in a non-production service first. Check the agent's findings against the underlying signals before expanding scope or enabling automation.</p></div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/evaluate" target="_blank" rel="noopener">Evaluate SRE Agent</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="../index.html"><small>Previous</small><strong>&larr; Home</strong></a>
+          <a class="next" href="architecture-and-signals.html"><small>Next</small><strong>Architecture and Signals &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#what-is">What Is Azure SRE Agent?</a>
+        <a href="#ways-to-work">Three Ways to Work</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

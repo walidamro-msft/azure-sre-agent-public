@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azure SRE Agent &middot; Developer Workshop</title>
+  <meta name="description" content="Learn how Azure SRE Agent investigates incidents, then use the portal and KQL to verify an alert-driven response in a non-production environment." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body data-root="." data-active="home">
+  <div class="page">
+    <section class="landing-hero reveal">
+      <span class="eyebrow"><span class="nav-dot dot-blue"></span> Developer Workshop &middot; L300</span>
+      <h1>Investigate incidents with <span class="grad">Azure SRE Agent</span></h1>
+      <p class="lead">
+        Connect operational telemetry, check the evidence behind an agent diagnosis, and route a test alert in Review mode.
+        For developers, cloud engineers, SRE engineers, and architects.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="topics/overview.html">
+          Start the workshop
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+        </a>
+        <a class="btn btn-ghost" href="#topics">Browse modules</a>
+        <a class="btn btn-ghost" href="labs/index.html">Go to hands-on labs</a>
+        <a class="btn btn-ghost" href="whats-new.html">What's New</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat"><strong>7</strong><span>Core modules</span></div>
+        <div class="stat"><strong>2</strong><span>Hands-on labs</span></div>
+        <div class="stat"><strong>3 h</strong><span>Total duration</span></div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <span class="kicker">Suggested flow</span>
+      <h2>Learning Path</h2>
+      <p>Start with the agent and its boundaries, verify a finding in chat, and then automate the start of an investigation.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div>
+          <h3>Choose the Right Workflow</h3>
+          <p><a href="topics/overview.html">Azure SRE Agent overview:</a> choose between chat, alerts, and a schedule.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div>
+          <h3>Follow the Signal</h3>
+          <p><a href="topics/architecture-and-signals.html">Architecture and signals:</a> trace the path from symptom to evidence.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div>
+          <h3>Set Boundaries</h3>
+          <p><a href="topics/governance-and-access.html">Governance and access:</a> separate access from approval.</p>
+        </div>
+      </div>
+      <div class="step reveal"><div><h3>Ground an Investigation</h3><p><a href="topics/connectors-and-context.html">Connectors and context:</a> choose telemetry and runbooks, then verify a chat response in Lab 01.</p></div></div>
+      <div class="step reveal"><div><h3>Check the Diagnosis</h3><p><a href="topics/investigate-and-respond.html">Investigate and respond:</a> distinguish observations from hypotheses.</p></div></div>
+      <div class="step reveal"><div><h3>Route to a Specialist</h3><p><a href="topics/extend-and-automate.html">Extend and automate:</a> choose an extension that fits the problem.</p></div></div>
+      <div class="step reveal"><div><h3>Control Costs and Verify Routing</h3><p>Review <a href="topics/pricing-and-cost-controls.html">pricing and cost controls</a>, then route a test alert and clean up in Lab 02.</p></div></div>
+    </div>
+
+    <div class="section-head" id="topics">
+      <span class="kicker">Workshop modules</span>
+      <h2>Core Topics</h2>
+      <p>Use the diagrams and decision guides to connect each concept to the hands-on scenario.</p>
+    </div>
+
+    <div class="card-grid">
+      <a class="topic-card tone-blue reveal" href="topics/overview.html">
+        <span class="tag">Start here</span>
+        <span class="ic"><img src="images/brand/workshop-mark.svg" alt="" /></span>
+        <h3>Azure SRE Agent Overview</h3>
+        <p>Choose when to investigate in chat, respond to alerts, or schedule a recurring check.</p>
+        <span class="more">Open module &rarr;</span>
+      </a>
+
+      <a class="topic-card tone-blue reveal" href="topics/architecture-and-signals.html"><h3>Architecture and Signals</h3><p>Trace signals through reasoning, governance, and execution.</p><span class="more">Open module &rarr;</span></a>
+      <a class="topic-card tone-red reveal" href="topics/governance-and-access.html"><h3>Governance and Access</h3><p>Distinguish identity, scope, run modes, and tool policies.</p><span class="more">Open module &rarr;</span></a>
+      <a class="topic-card tone-purple reveal" href="topics/connectors-and-context.html"><h3>Connectors and Operational Context</h3><p>Choose the sources your agent needs to support its findings.</p><span class="more">Open module &rarr;</span></a>
+      <a class="topic-card tone-green reveal" href="topics/investigate-and-respond.html"><h3>Investigate and Respond</h3><p>Check the evidence before deciding on a mitigation.</p><span class="more">Open module &rarr;</span></a>
+      <a class="topic-card tone-purple reveal" href="topics/extend-and-automate.html"><h3>Extend and Automate</h3><p>Choose between custom agents, skills, hooks, and schedules.</p><span class="more">Open module &rarr;</span></a>
+      <a class="topic-card tone-orange reveal" href="topics/pricing-and-cost-controls.html"><h3>Pricing and Cost Controls</h3><p>Understand usage-based charges and when to delete an agent.</p><span class="more">Open module &rarr;</span></a>
+    </div>
+
+    <div class="section-head" id="labs">
+      <span class="kicker">Hands-on</span>
+      <h2>Labs</h2>
+      <p>Use an assigned non-production environment. Lab 02 builds on the agent and sample workload from Lab 01.</p>
+    </div>
+
+    <div class="card-grid">
+      <a class="topic-card tone-green reveal" href="labs/lab01-create-and-investigate-portal.html">
+        <span class="tag">Portal &middot; 40 min</span>
+        <h3>Lab 01: Create an Agent and Run Your First Investigation</h3>
+        <p>Connect telemetry, ask about a known failure, and verify an observation.</p>
+        <span class="more">Open lab &rarr;</span>
+      </a>
+      <a class="topic-card tone-orange reveal" href="labs/lab02-governed-incident-response-portal.html">
+        <span class="tag">Portal + KQL &middot; 55 min</span>
+        <h3>Lab 02: Investigate an Azure Monitor Alert in Review Mode</h3>
+        <p>Verify that a test alert reached the intended custom agent and check the findings with KQL.</p>
+        <span class="more">Open lab &rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  <script type="module" src="assets/site.js"></script>
+</body>
+</html>

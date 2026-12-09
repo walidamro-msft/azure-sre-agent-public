@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detailed Training Guide &middot; Azure SRE Agent</title>
+  <meta name="description" content="Prepare the Azure SRE Agent sample workload, rehearse incident routing, and facilitate discussion of evidence, permissions, and costs." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="trainer">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Workshop Home</a><span class="sep">/</span><a href="index.html">Trainer Hub</a><span class="sep">/</span><span>Detailed Training Guide</span>
+    </nav>
+
+    <header class="hero">
+      <h1>Detailed Training Guide</h1>
+      <p class="subtitle">Prepare your lab, rehearse both exercises, and lead the discussion around evidence and governance.</p>
+      <div class="badge-row"><span class="badge">Trainer-only</span><span class="badge">Facilitation guide</span></div>
+    </header>
+
+    <div class="layout">
+      <main class="content">
+        <section id="preflight" class="section-card reveal">
+          <h2>Lab Preflight</h2>
+          <ul>
+            <li>Set up a dedicated Azure subscription with no production resources or incident workflows. Assign a lab group, workload, and unique suffix per pair.</li>
+            <li>Use an attendee-equivalent account to verify portal and network access, subscription registration, region and model availability, and creation permissions before delivery.</li>
+            <li>Review the agent identity's effective roles. Arrange for the lab subscription owner to verify or assign the documented <strong>Monitoring Contributor</strong> role for Azure Monitor alert handling. Do not have attendees widen access outside the lab.</li>
+            <li>Confirm who owns cleanup for the agent, identities, alert rules, Application Insights, workspaces, container environment, and registry. Estimate costs and allow time for role propagation and telemetry ingestion.</li>
+          </ul>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/create-and-set-up" target="_blank" rel="noopener">Agent setup and prerequisites</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/supported-regions" target="_blank" rel="noopener">Region availability</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts" target="_blank" rel="noopener">Azure Monitor role and scanner</a></div>
+        </section>
+        <section id="fixture" class="section-card reveal">
+          <h2>Prepare the Sample Workload</h2>
+          <p>The disposable fixture returns a normal response on <code>/</code> and a synthetic failure on <code>/lab-error</code>. It uses no real data, upstream systems, or write operations.</p>
+          <ol>
+            <li>Create the assigned resource group and a workload Application Insights resource backed by a lab Log Analytics workspace. Keep these distinct from the agent's optional monitoring resources.</li>
+            <li>Save <a href="sample/app.py" download>app.py</a>, <a href="sample/requirements.txt" download>requirements.txt</a>, and <a href="sample/Dockerfile" download>Dockerfile</a> into the same empty directory.</li>
+            <li>Sign in with Azure CLI and select the dedicated lab subscription. In the fixture directory, use the command below with your approved region and assigned suffix.</li>
+          </ol>
+          <span class="code-label">PowerShell &middot; Azure CLI</span>
+          <pre class="code" data-lang="powershell">$suffix = "&lt;assigned-suffix&gt;"
+$region = "&lt;approved-region&gt;"
+$group = "rg-sre-lab-$suffix"
+$app = "ca-sre-lab-$suffix"
+az containerapp up --name $app --resource-group $group --location $region --environment "cae-sre-lab-$suffix" --source . --ingress external --target-port 8000 --env-vars "OTEL_SERVICE_NAME=$app"
+if ($LASTEXITCODE -ne 0) { throw "Container app deployment failed." }</pre>
+          <ol start="4">
+            <li>Restrict HTTPS ingress to approved lab clients, for example with an IP allowlist. If external ingress isn't permitted, use an internal environment and give attendees network access.</li>
+            <li>Store the lab workload's Application Insights connection string as a Container Apps secret (or an approved Key Vault reference). Set the revision environment variable <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> to reference that secret. Do not expose the value in code, examples, or learner handouts.</li>
+            <li>Verify that <code>/</code> returns HTTP 200 and <code>/lab-error</code> returns HTTP 500 on the active revision. Confirm <code>AppRequests</code> contains the test failure under the intended app role name. Verify that the sample's <strong>Requests</strong> metric shows the 5xx category.</li>
+            <li>Provide each pair with its app URL, resource group, workspace, suffix, and seeded UTC window. Keep a redacted alert, thread, and query result from the rehearsal for discussion if live services are delayed.</li>
+          </ol>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/container-apps/quickstart-code-to-cloud" target="_blank" rel="noopener">Deploy from source</a> &middot; <a href="https://learn.microsoft.com/azure/container-apps/ip-restrictions" target="_blank" rel="noopener">Restrict ingress</a> &middot; <a href="https://learn.microsoft.com/azure/container-apps/manage-secrets" target="_blank" rel="noopener">Reference a secret</a> &middot; <a href="https://learn.microsoft.com/azure/azure-monitor/app/create-workspace-resource" target="_blank" rel="noopener">Create Application Insights</a> &middot; <a href="https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable?tabs=python" target="_blank" rel="noopener">Configure Python telemetry</a></div>
+        </section>
+        <section id="talk-track" class="section-card reveal">
+          <h2>Talk Track</h2>
+          <ul>
+            <li><strong>Opening:</strong> Ask what evidence an on-call engineer collects repeatedly. Contrast a deterministic alert with an investigation that has to rule out multiple explanations.</li>
+            <li><strong>Context and governance:</strong> Trace one 500 response from the app to telemetry and the agent's finding. Ask which identity read the data and which control would govern a proposed action.</li>
+            <li><strong>Response and cost:</strong> Contrast receiving an alert with selecting its handler. Ask what still incurs a charge after a scheduled task or an agent is stopped.</li>
+            <li><strong>Debrief:</strong> Compare a fired alert, a matched incident thread, and a KQL result. Ask which claim each artifact supports and what it cannot prove.</li>
+          </ul>
+        </section>
+        <section id="labs" class="section-card reveal">
+          <h2>Lab Facilitation</h2>
+          <ul>
+            <li><strong>Before delivery:</strong> Rehearse both labs with the same roles and scope attendees will use. Verify the 5xx metric rule and run the KQL in the lab workspace. Time the wait from request to alert, alert to incident thread, and request to query result.</li>
+            <li><strong>Lab 01 checkpoint:</strong> Have learners share one matched observation and one untested hypothesis. If the query has no data, check the source, time range, and effective roles first.</li>
+            <li><strong>Lab 02 checkpoint:</strong> Inspect the exact matched test title and <strong>Review</strong> mode. Only count a live routing pass when learners can show the fired alert and corresponding thread. Label a rehearsal example as a fallback, not a live pass.</li>
+            <li><strong>Wrap-up:</strong> Verify disposable agents are deleted. Review the assigned cleanup list, including subscription-level role assignments and any metered lab-only resources.</li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="index.html"><small>Previous</small><strong>&larr; Trainer Hub</strong></a>
+          <a class="next" href="../index.html"><small>Next</small><strong>Workshop Home &rarr;</strong></a>
+        </nav>
+      </main>
+
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#preflight">Lab Preflight</a>
+        <a href="#fixture">Prepare the Sample Workload</a>
+        <a href="#talk-track">Talk Track</a>
+        <a href="#labs">Lab Facilitation</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 02: Investigate an Azure Monitor Alert in Review Mode &middot; Azure SRE Agent</title>
+  <meta name="description" content="Route a test Azure Monitor alert to a custom agent in Review mode and corroborate the investigation with KQL without changing the workload." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="lab02-governed-incident-response">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><a href="index.html">Labs</a><span class="sep">/</span><span>Lab 02</span>
+    </nav>
+    <header class="hero">
+      <h1>Lab 02: Investigate an Azure Monitor Alert in Review Mode</h1>
+      <p class="subtitle">Make the same failure start an investigation automatically, then verify the alert, routing, and evidence.</p>
+      <div class="badge-row"><span class="badge">Azure portals + KQL</span><span class="badge">L300</span><span class="badge">~55 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="scenario" class="section-card reveal">
+          <h2>Scenario and Objectives</h2>
+          <p>You can already investigate the sample API in chat. Now you want a matching test alert to do the initial triage without changing the workload.</p>
+          <ul>
+            <li>Create a custom agent with focused diagnostic instructions.</li>
+            <li>Route one test alert to it using a response plan in <strong>Review</strong> mode.</li>
+            <li>Verify the fired alert and investigation thread, cross-check the failure with KQL, and record a proposed next action.</li>
+          </ul>
+          <div class="callout"><strong>Related topics:</strong> <a href="../topics/investigate-and-respond.html">Investigate and Respond</a> &middot; <a href="../topics/extend-and-automate.html">Extend and Automate</a></div>
+        </section>
+        <section id="architecture" class="section-card reveal">
+          <h2>Architecture</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart LR
+    APP[Lab container app] -->|5xx metric| MON[Azure Monitor alert]
+    MON --> MATCH[Filtered Review plan]
+    MATCH --> TRIAGE[Triage custom agent]
+    APP --> LOGS[(Application Insights)]
+    TRIAGE -->|queries| LOGS
+    TRIAGE --> REVIEW[Engineer verifies evidence]
+    LOGS -->|KQL| REVIEW
+    class APP,MON azure
+    class MATCH warning
+    class TRIAGE accent
+    class LOGS data
+    class REVIEW external
+          </pre></div>
+          <p class="diagram-caption">The alert starts an investigation. The agent and you check the workload telemetry separately; neither applies a mitigation.</p>
+        </section>
+        <section id="prerequisites" class="section-card reveal">
+          <h2>Prerequisites and Names</h2>
+          <ul>
+            <li>Finish <a href="lab01-create-and-investigate-portal.html">Lab 01</a> and retain your agent, test workload, and access to its telemetry.</li>
+            <li>Use your disposable agent and assigned Azure lab subscription only. You need access to manage the agent and create a metric alert in the lab group.</li>
+            <li>Confirm with the lab owner that the agent's user-assigned managed identity has <strong>Monitoring Contributor</strong> on the isolated subscription for alert handling. Do not assign it on another subscription or grant workload write access.</li>
+          </ul>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Resource</th><th scope="col">Suggested Name or Value</th></tr></thead>
+            <tbody>
+              <tr><td>Agent from Lab 01</td><td><code>sre-lab-&lt;suffix&gt;</code></td></tr>
+              <tr><td>Custom agent</td><td><code>lab-api-triage</code></td></tr>
+              <tr><td>Response plan</td><td><code>lab-5xx-review</code></td></tr>
+              <tr><td>Metric alert name and title filter</td><td><code>sre-lab-&lt;suffix&gt;-5xx</code> (replace the suffix in both places)</td></tr>
+              <tr><td>Severity</td><td><code>Sev3</code></td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout warning"><strong>Important:</strong> <strong>Review</strong> is not a read-only boundary. Azure Monitor integration can acknowledge alerts. Don't authorize elevation, approve a workload change, or connect a production incident platform.</div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts" target="_blank" rel="noopener">Azure Monitor prerequisites</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/run-modes" target="_blank" rel="noopener">Run modes</a></div>
+        </section>
+        <section id="build" class="section-card reveal">
+          <h2>Build</h2>
+          <h3>Step 1: Create a Triage Custom Agent</h3>
+          <ol>
+            <li>Open <strong>Build + setup</strong> &gt; <strong>Workflows</strong> &gt; <strong>Agent Canvas</strong> in your agent.</li>
+            <li>Select <strong>Create</strong> &gt; <strong>Custom Agent</strong>.</li>
+            <li>Set <strong>Custom agent name</strong> to <code>lab-api-triage</code>.</li>
+            <li>Enter the instructions below with your lab app name filled in.</li>
+            <li>In <strong>Tools</strong> &gt; <strong>Choose tools</strong>, limit the custom agent to relevant telemetry and read-only diagnostic tools. Don't add write tools, custom scripts, or policy overrides.</li>
+            <li>Select <strong>Create</strong>.</li>
+            <li>Select your custom agent in <strong>Test playground</strong> and check that it can cite one timed finding from the Lab 01 window.</li>
+          </ol>
+          <span class="code-label">Custom agent instructions</span>
+          <pre class="code" data-lang="text">Investigate only &lt;container-app&gt; in the assigned lab. Identify the alert title and UTC window. Look for failed requests in the connected workload telemetry. Report an observation with its source and timestamp, a hypothesis or an evidence gap, and one next action for a human. Never modify resources, change alert state, request elevation, or send notifications.</pre>
+          <h3>Step 2: Create a Review Response Plan</h3>
+          <ol>
+            <li>Open <strong>Incidents</strong> &gt; <strong>Triggers &amp; response plans</strong>.</li>
+            <li>If the incident platform isn't connected, select <strong>Connect an incident platform</strong>, choose <strong>Azure Monitor</strong>, and complete the wizard for the lab scope.</li>
+            <li>Check that no other active plan on your disposable agent will match the test alert. Remove the quickstart plan if you enabled it earlier on this agent.</li>
+            <li>Select <strong>Add an incident response plan</strong> or <strong>Create a response plan</strong>, depending on whether a plan already exists.</li>
+            <li>Set the plan name, <strong>Severity</strong> and <strong>Title contains</strong> to the values above.</li>
+            <li>Set <strong>Response subagent</strong> to <code>lab-api-triage</code>.</li>
+            <li>Set <strong>Agent autonomy level</strong> to <strong>Review</strong>. Don't leave the default selected.</li>
+            <li>Select <strong>Next</strong> and review the incident preview. No matches are expected if the new test alert hasn't fired yet.</li>
+            <li>Select <strong>Create</strong>.</li>
+          </ol>
+          <div class="callout success"><strong>Checkpoint:</strong> The platform shows as connected and the plan shows <strong>On</strong>, <strong>Review</strong>, and the expected custom agent.</div>
+          <h3>Step 3: Create the Test Alert</h3>
+          <ol>
+            <li>Open the sample container app in the Azure portal.</li>
+            <li>Open <strong>Alerts</strong> and select <strong>+ Create</strong> &gt; <strong>Alert rule</strong>.</li>
+            <li>Confirm the scope is the sample app, then select the <strong>Requests</strong> metric on <strong>Condition</strong>.</li>
+            <li>Under <strong>Split by dimensions</strong>, select <strong>Status Code Category</strong> and include only the observed <code>5xx</code> value. If it isn't listed, confirm it appears in <strong>Metrics</strong> after sample traffic; don't remove the filter to make the rule fire.</li>
+            <li>Set a static threshold: <strong>Sum</strong>, <strong>Greater than</strong>, <code>0</code>. Under <strong>When to evaluate</strong>, set <strong>Check every</strong> to <code>1 minute</code> and <strong>Lookback period</strong> to <code>5 minutes</code>.</li>
+            <li>Leave action groups empty. The SRE Agent integration scans Azure Monitor alerts directly.</li>
+            <li>On <strong>Details</strong>, enter the test alert name and choose <strong>Informational</strong> (Sev3).</li>
+            <li>Confirm <strong>Enable upon creation</strong> and <strong>Automatically resolve alerts</strong> are selected. Review the scope, condition, and title, then create the rule.</li>
+          </ol>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/create-subagent" target="_blank" rel="noopener">Create a custom agent</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/automate-incidents" target="_blank" rel="noopener">Set up a response plan</a> &middot; <a href="https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-metric-alert-rule" target="_blank" rel="noopener">Create a metric alert</a> &middot; <a href="https://learn.microsoft.com/azure/container-apps/metrics" target="_blank" rel="noopener">Container Apps metric dimensions</a></div>
+        </section>
+        <section id="test" class="section-card reveal">
+          <h2>Test and Verify</h2>
+          <ol>
+            <li>Open the assigned sample URL in your browser and confirm its root route reports healthy.</li>
+            <li>Note the current UTC time.</li>
+            <li>Open <code>/lab-error</code> once on that same host. A synthetic HTTP 500 is expected.</li>
+            <li>Check <strong>Alerts</strong> for a fired alert with your exact test title and severity.</li>
+            <li>Open the corresponding thread under <strong>Incidents</strong> in the SRE Agent portal. Check that the incident matches your resource, title, time window, and response plan.</li>
+            <li>Run the query in the sample's Log Analytics workspace with your app name and the recorded UTC interval. Compare the result with the investigation summary.</li>
+          </ol>
+          <span class="code-label">Log Analytics &middot; KQL</span>
+          <pre class="code" data-lang="text">AppRequests
+| where TimeGenerated between (datetime(&lt;start-utc&gt;) .. datetime(&lt;end-utc&gt;))
+| where AppRoleName == "&lt;container-app&gt;" and Url endswith "/lab-error"
+| where ResultCode == "500"
+| summarize FailedRequests=sum(ItemCount) by bin(TimeGenerated, 1m)
+| order by TimeGenerated asc</pre>
+          <p>Replace the time placeholders with UTC timestamps, for example <code>2026-01-01T09:00:00Z</code>. Use a portal time range that includes the same interval.</p>
+          <ul class="checklist">
+            <li>Azure Monitor shows the rule fired for your assigned sample.</li>
+            <li>You can open the matching SRE Agent investigation thread and confirm it used your Review plan.</li>
+            <li>KQL shows failed requests in the same interval. Counts from the Application Insights and platform metric sources need not match exactly.</li>
+            <li>You record a next action for the workload owner and how they would verify it. You neither approve a change nor authorize elevation.</li>
+          </ul>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts" target="_blank" rel="noopener">Alert processing</a> &middot; <a href="https://learn.microsoft.com/azure/azure-monitor/reference/queries/apprequests" target="_blank" rel="noopener">AppRequests query examples</a></div>
+        </section>
+        <section id="troubleshoot" class="section-card reveal">
+          <h2>Troubleshooting</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Symptom</th><th scope="col">Check</th></tr></thead>
+            <tbody>
+              <tr><td>No alert fired</td><td>Confirm the sample returned HTTP 500, the 5xx metric shows data, and the alert is enabled on that exact app. Allow for metric ingestion and evaluation.</td></tr>
+              <tr><td>Alert fired, no matching thread</td><td>Verify the platform and subscription scope, identity role, plan status, severity, and unique title filter. Check for an overlapping plan and allow for the scanner to pick up the alert.</td></tr>
+              <tr><td>Thread exists, no evidence</td><td>Check the custom agent's selected tools and lab scope, and run the KQL query independently. A fallback example can support discussion but does not count as a live routing check.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/response-plan" target="_blank" rel="noopener">Verify a response plan</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts" target="_blank" rel="noopener">Scanner behavior</a></div>
+        </section>
+        <section id="cleanup" class="section-card reveal">
+          <h2>Cleanup and References</h2>
+          <ol>
+            <li>Select your test response plan and choose <strong>Turn off</strong>. Delete only the plan you created.</li>
+            <li>Delete the test alert rule from the sample in the Azure portal.</li>
+            <li>Delete the disposable agent in <strong>Settings</strong> &gt; <strong>General</strong> &gt; <strong>Delete SRE Agent</strong> and confirm it is gone in Azure.</li>
+            <li>Check for lab-only identities, role assignments, monitoring resources, and workload resources. Delete only the resources assigned to you for cleanup; leave shared resources for the lab owner.</li>
+          </ol>
+          <div class="callout warning"><strong>Important:</strong> Stopping your agent doesn't end the always-on charge. Deleting it doesn't necessarily delete other metered Azure resources.</div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/response-plan" target="_blank" rel="noopener">Disable and delete a response plan</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/evaluate#when-the-trial-ends" target="_blank" rel="noopener">Delete the agent</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/pricing-billing" target="_blank" rel="noopener">Billing impact</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="lab01-create-and-investigate-portal.html"><small>Previous</small><strong>&larr; Lab 01: Create an Agent and Run Your First Investigation</strong></a>
+          <a class="next" href="../index.html"><small>Next</small><strong>Workshop Home &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#scenario">Scenario and Objectives</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#prerequisites">Prerequisites and Names</a>
+        <a href="#build">Build</a>
+        <a href="#test">Test and Verify</a>
+        <a href="#troubleshoot">Troubleshooting</a>
+        <a href="#cleanup">Cleanup and References</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

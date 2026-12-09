@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connectors and Operational Context &middot; Azure SRE Agent</title>
+  <meta name="description" content="Choose the right source for incident signals, Azure telemetry, source code, operational runbooks, and the results of prior investigations." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="connectors-and-context">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Topics</span><span class="sep">/</span><span>Connectors and Operational Context</span>
+    </nav>
+    <header class="hero">
+      <h1>Connectors and Operational Context</h1>
+      <p class="subtitle">Give the agent the sources it needs to investigate without connecting systems it doesn't need.</p>
+      <div class="badge-row"><span class="badge">Topic 04</span><span class="badge">~10 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="source-map" class="section-card reveal">
+          <h2>What Each Source Provides</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart LR
+    INCIDENT[Incident platform] -->|starts| RUN[Investigation]
+    RUN -->|queries| TELEMETRY[(Logs and metrics)]
+    RUN -->|looks up| CODE[(Source code)]
+    RUN -->|references| DOCS[(Runbooks and memory)]
+    RUN --> RESULT[Findings with evidence]
+    class INCIDENT azure
+    class RUN accent
+    class TELEMETRY,CODE,DOCS data
+    class RESULT success
+          </pre></div>
+          <p class="diagram-caption">The incident platform starts a run. Azure tools and configured sources provide the evidence that run can inspect.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Source</th><th scope="col">Use It To</th></tr></thead>
+            <tbody>
+              <tr><td>Built-in Azure tools</td><td>Query permitted Azure Monitor metrics, Application Insights, Log Analytics, or Resource Graph.</td></tr>
+              <tr><td>Configured connectors</td><td>Give the agent context about a specific workspace or add tools for another system. MCP exposes compatible tools; managed SaaS connectors can limit the operations and inputs exposed.</td></tr>
+              <tr><td>Incident platform</td><td>Receive incidents from Azure Monitor, PagerDuty, or ServiceNow. This is separate from a connector the agent queries for evidence.</td></tr>
+              <tr><td>Code, knowledge, and memory</td><td>Correlate symptoms with code changes, compare next steps with a runbook, or look up a previous investigation.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/connectors" target="_blank" rel="noopener">Connectors overview</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/mcp-connectors" target="_blank" rel="noopener">MCP connectors</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/managed-connectors" target="_blank" rel="noopener">Managed connectors</a></div>
+        </section>
+        <section id="choose" class="section-card reveal">
+          <h2>How to Choose</h2>
+          <p>Start with the telemetry for the workload under investigation. If you need to connect a failure to a release, add access to the relevant code repository. If you need the agent to follow an escalation procedure, give it the current runbook rather than expecting it to infer the procedure from old incidents.</p>
+          <div class="callout warning"><strong>Important:</strong> Check whether a citation points to a current source and the right workload. Prior findings can suggest what to look for; verify that the same conditions hold now.</div>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/connect-source-code" target="_blank" rel="noopener">Connect source code</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/connect-knowledge" target="_blank" rel="noopener">Connect knowledge</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/memory" target="_blank" rel="noopener">Memory and knowledge</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="governance-and-access.html"><small>Previous</small><strong>&larr; Governance and Access</strong></a>
+          <a class="next" href="investigate-and-respond.html"><small>Next</small><strong>Investigate and Respond &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#source-map">What Each Source Provides</a>
+        <a href="#choose">How to Choose</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>

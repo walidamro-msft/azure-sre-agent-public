@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investigate and Respond &middot; Azure SRE Agent</title>
+  <meta name="description" content="Trace how an alert becomes an investigation, check the evidence behind a probable cause, and decide whether to escalate or propose mitigation." />
+  <script>(function(){var t=localStorage.getItem("workshop-theme");document.documentElement.setAttribute("data-theme",(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();</script>
+  <link rel="icon" type="image/svg+xml" href="../images/brand/workshop-mark.svg" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body data-root=".." data-active="investigate-and-respond">
+  <div class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="sep">/</span><span>Topics</span><span class="sep">/</span><span>Investigate and Respond</span>
+    </nav>
+    <header class="hero">
+      <h1>Investigate and Respond</h1>
+      <p class="subtitle">Follow an alert to a grounded diagnosis and decide what evidence you need before acting.</p>
+      <div class="badge-row"><span class="badge">Topic 05</span><span class="badge">~12 min</span></div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section id="routing" class="section-card reveal">
+          <h2>Route the Right Incident</h2>
+          <p>An active response plan matches incoming incidents against criteria you configure. For an Azure Monitor alert, narrow by severity and title. A plan can route the match to a focused custom agent with instructions and tools for that kind of failure.</p>
+          <p>Give each test plan a specific title match. Check for overlapping plans, including any quickstart plan, before interpreting an investigation as evidence that your new plan ran.</p>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/incident-platforms" target="_blank" rel="noopener">Incident platforms</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/incident-response-plans" target="_blank" rel="noopener">Incident response plans</a></div>
+        </section>
+        <section id="evidence-chain" class="section-card reveal">
+          <h2>Build an Evidence Chain</h2>
+          <div class="diagram-wrap"><pre class="mermaid">
+flowchart LR
+    SIGNAL[Alert or symptom] --> FACTS[Collect observations]
+    FACTS --> HYP[Test a hypothesis]
+    HYP --> CHECK{Evidence supports it?}
+    CHECK -->|yes| PLAN[Propose next action]
+    CHECK -->|not enough| HANDOFF[Name the missing evidence]
+    class SIGNAL danger
+    class FACTS data
+    class HYP accent
+    class CHECK neutral
+    class PLAN success
+    class HANDOFF warning
+          </pre></div>
+          <p class="diagram-caption">A symptom starts the investigation. Use the observations to justify either a next action or a request for more evidence.</p>
+          <ul>
+            <li><strong>Observation:</strong> Identify what a source shows, such as HTTP 500 responses on one route within a UTC time window.</li>
+            <li><strong>Hypothesis:</strong> Explain what might account for the observation. A status code alone doesn't identify the failing component.</li>
+            <li><strong>Verification:</strong> Compare independent evidence, note contradictory signals, and state the missing check if you can't narrow it further.</li>
+            <li><strong>Handoff:</strong> Include the affected resource, time window, supporting sources, and the next action with its expected result.</li>
+          </ul>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/root-cause-analysis" target="_blank" rel="noopener">Root cause analysis</a> &middot; <a href="https://learn.microsoft.com/azure/sre-agent/first-investigation" target="_blank" rel="noopener">Run your first investigation</a></div>
+        </section>
+        <section id="outcomes" class="section-card reveal">
+          <h2>Measure the Outcome</h2>
+          <p>Track whether an investigation produced usable evidence, whether a human finished the mitigation, and how long mitigation took. In <strong>Operations hub</strong> &gt; <strong>Incident Analytics</strong>, compare outcomes by response plan. Don't treat the count of processed incidents as the count of successful mitigations.</p>
+          <div class="callout learn"><strong>Learn more:</strong> <a href="https://learn.microsoft.com/azure/sre-agent/track-incident-value" target="_blank" rel="noopener">Track incident value</a></div>
+        </section>
+        <nav class="pager" aria-label="Workshop pagination">
+          <a class="prev" href="connectors-and-context.html"><small>Previous</small><strong>&larr; Connectors and Operational Context</strong></a>
+          <a class="next" href="extend-and-automate.html"><small>Next</small><strong>Extend and Automate &rarr;</strong></a>
+        </nav>
+      </main>
+      <aside class="toc" aria-label="Table of contents">
+        <h3>On This Page</h3>
+        <a href="#routing">Route the Right Incident</a>
+        <a href="#evidence-chain">Build an Evidence Chain</a>
+        <a href="#outcomes">Measure the Outcome</a>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="../assets/site.js"></script>
+</body>
+</html>
