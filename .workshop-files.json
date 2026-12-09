@@ -1,0 +1,23 @@
+[
+  "assets/site.css",
+  "assets/site.js",
+  "images/brand/azure-sre-agent-logo.svg",
+  "index.html",
+  "labs/index.html",
+  "labs/lab01-create-and-investigate-portal.html",
+  "labs/lab02-governed-incident-response-portal.html",
+  "license.html",
+  "topics/architecture-and-signals.html",
+  "topics/connectors-and-context.html",
+  "topics/extend-and-automate.html",
+  "topics/governance-and-access.html",
+  "topics/investigate-and-respond.html",
+  "topics/overview.html",
+  "topics/pricing-and-cost-controls.html",
+  "trainer/detailed-training-guide.html",
+  "trainer/index.html",
+  "trainer/sample/Dockerfile",
+  "trainer/sample/app.py",
+  "trainer/sample/requirements.txt",
+  "whats-new.html"
+]
